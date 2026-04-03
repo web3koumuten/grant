@@ -1,0 +1,13 @@
+{
+  "description": "助成金マスタの更新履歴。変更確認のたびに追記していく。",
+  "logs": [
+    {
+      "version": "2.0.0",
+      "date": "2026-04-03",
+      "updated_by": "Taka",
+      "type": "initial",
+      "summary": "GitHub移行に伴いDBを再構成。13件の助成金マスタ、answer_mapping、update_logsを新設。",
+      "changes": []
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+{
+  "version": "1.0.0",
+  "last_updated": "2026-04-03",
+  "description": "質問票（Q1〜Q20）の回答を内部判定変数に変換するマッピングテーブル",
+  "questionnaire_sections": [
+    {
+      "section": 1,
+      "title": "基本情報",
+      "questions": [
+        {
+          "q_id": "Q7",
+          "label": "業種",
+          "maps_to": [
+            {
+              "internal_var": "q_industry",
+              "conversion": "直接対応（製造業→製造業 等）"
+            }
+          ]
+        },
+        {
+          "q_id": "Q8_Q9",
+          "label": "従業員数＋資本金",
+          "maps_to": [
+            {
+              "internal_var": "q_company_size",
+              "conversion": "業種別中小企業判定基準で自動判定",
+              "logic": {
+                "製造業・建設業": "資本金3億円以下 または 従業員300人以下 → 中小企業",
+                "卸売業": "資本金1億円以下 または 従業員100人以下 → 中小企業",
+                "小売業・サービス業": "資本金5千万円以下 または 従業員100人以下 → 中小企業",
+                "その他": "資本金3億円以下 または 従業員300人以下 → 中小企業"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 2,
+      "title": "経営・財務・雇用の状況",
+      "questions": [
+        {
+          "q_id": "Q12",
+          "label": "現在の事業場内最低賃金",
+          "maps_to": [
+            {
+              "internal_var": "q_min_wage_gap_50",
+              "conversion": "Q4の都道府県の地域別最低賃金と比較して差額50円以内かを自動計算"
+            }
+          ]
+        },
+        {
+          "q_id": "Q13",
+          "label": "賃上げへの考え",
+          "maps_to": [
+            {
+              "internal_var": "q_plan_wage_up",
+              "if_answer": "ベースアップや給与総額の引き上げが可能",
+              "then": true
+            },
+            {
+              "internal_var": "q_plan_wage_raise_min",
+              "if_answer": "事業場内最低賃金の引き上げが可能",
+              "then": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section": 3,
+      "title": "今後の投資計画・事業課題",
+      "questions": [
+        {
+          "q_id": "Q14",
+          "label": "経営課題（複数選択）",
+          "maps_to": [
+            {
+              "internal_var": "q_plan_facility_investment",
+              "if_answer": "人手不足解消・配膳ロボット・自動精算機",
+              "then": true
+            },
+            {
+              "internal_var": "q_plan_new_biz",
+              "if_answer": "ITツール・AI導入 または 新市場・新分野進出",
+              "then": true
+            },
+            {
+              "internal_var": "q_plan_training",
+              "if_answer": "従業員に研修・リスキリング",
+              "then": true
+            },
+            {
+              "internal_var": "q_plan_employment_mgmt",
+              "if_answer": "従業員に研修・リスキリング",
+              "then": true
+            },
+            {
+              "internal_var": "q_turnover_issue",
+              "if_answer": "人手不足解消・定着率改善系の課題を選択",
+              "then": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assumptions": {
+    "description": "質問票に含まれないが、診断で使用する前提変数。全申請者に対してデフォルト値を設定する。",
+    "defaults": [
+      {
+        "internal_var": "q_insured",
+        "default": true,
+        "note": "雇用保険加入は事業者の義務。未加入の場合は診断前に別途確認が必要。"
+      },
+      {
+        "internal_var": "q_social_insurance",
+        "default": true,
+        "note": "同上"
+      },
+      {
+        "internal_var": "q_labor_law",
+        "default": true,
+        "note": "法令遵守は前提"
+      },
+      {
+        "internal_var": "q_no_fraud",
+        "default": false,
+        "note": "不正受給なしをデフォルト。該当する場合は別途確認"
+      },
+      {
+        "internal_var": "q_no_antisocial",
+        "default": true,
+        "note": "反社でないをデフォルト"
+      },
+      {
+        "internal_var": "q_no_dismissal_6m",
+        "default": false,
+        "note": "解雇なしをデフォルト。要確認項目として追加ヒアリングを推奨"
+      }
+    ]
+  },
+  "second_stage_questions": {
+    "description": "雇用系助成金（キャリアアップ・人材開発）が候補に上がった場合に追加ヒアリングする項目",
+    "trigger": "diagnosis_criteriaにq_has_nonregular / q_plan_conversionなどが含まれる助成金が候補になった場合",
+    "questions": [
+      {
+        "internal_var": "q_has_nonregular",
+        "question": "パートタイム・契約社員・派遣社員等の非正規雇用の方は在籍していますか？"
+      },
+      {
+        "internal_var": "q_nonregular_count",
+        "question": "非正規雇用の方は何名いますか？"
+      },
+      {
+        "internal_var": "q_has_short_time",
+        "question": "週30時間未満の短時間パートの方はいますか？"
+      },
+      {
+        "internal_var": "q_has_disabled",
+        "question": "障害をお持ちの方（有期雇用）は在籍していますか？"
+      },
+      {
+        "internal_var": "q_nonregular_tenure",
+        "question": "同じ職場で3年以上継続して働いている非正規の方はいますか？"
+      },
+      {
+        "internal_var": "q_plan_conversion",
+        "question": "非正規の方を正社員（または無期雇用）に転換することを考えていますか？"
+      },
+      {
+        "internal_var": "q_plan_work_hour_extend",
+        "question": "短時間パートの方の労働時間を週4時間以上増やして社会保険に加入させる予定はありますか？"
+      },
+      {
+        "internal_var": "q_no_dismissal_6m",
+        "question": "直近6ヶ月以内に、会社都合の解雇（整理解雇）を行いましたか？"
+      }
+    ]
+  }
+}
